@@ -1,7 +1,7 @@
 services:
-  sitefindr:
-    image: goswamirohit/sitefindr:v1
-    container_name: sitefindr
+  kabinet:
+    image: goswamirohit/kabinet:v1
+    container_name: kabinet
     restart: unless-stopped
     ports:
       - "55014:3000"
