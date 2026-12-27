@@ -4,7 +4,7 @@ services:
     container_name: kabinet
     restart: unless-stopped
     ports:
-      - "55014:3000"
+      - "55016:3000"
     env_file:
       - .env.production
     networks:
