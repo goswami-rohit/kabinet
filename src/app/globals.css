@@ -131,3 +131,28 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
 }
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-block: var(--font-russo), Impact, sans-serif;
+}
+
+/* Old-purple vault theme, scoped to the marketing pages */
+.kb-vault {
+  --background: #150e1d;
+  --foreground: #ece6f2;
+  --card: #221730;
+  --card-foreground: #ece6f2;
+  --primary: #a583c9;
+  --primary-foreground: #150e1d;
+  --muted-foreground: #a899b8;
+  --border: #443157;
+  --input: #443157;
+  --ring: #c9aee8;
+  --radius: 0.125rem;
+}
+.kb-front {
+  background: linear-gradient(#3b2952, #2a1c3b);
+  border: 1px solid #533b6c;
+  box-shadow: inset 0 1px 0 #6a4d87, 0 3px 0 #0b0710;
+}

@@ -3,126 +3,112 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import gsap from "gsap";
-import { ArrowRight, Upload, Plug, Zap } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { NeuralBrain } from "@/components/marketing/neural-brain";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { DrawerWall } from "@/components/marketing/drawer-wall";
 
 const STEPS = [
-  {
-    num: "01",
-    icon: Upload,
-    title: "Import docs",
-    description:
-      "Drop your spreadsheets, PDFs, and company files into one structured Kabinet workspace.",
-  },
-  {
-    num: "02",
-    icon: Plug,
-    title: "Connect ChatGPT",
-    description:
-      "Link via read-only MCP so your AI pulls only what you permit. Nothing uploaded, edited, or deleted.",
-  },
-  {
-    num: "03",
-    icon: Zap,
-    title: "Analyse at lightning speed",
-    description:
-      "Ask questions across your entire business context without re-attaching 10 Excel files every chat.",
-  },
+  ["1. File it", "Put spreadsheets, PDFs and company records into one structured data room."],
+  ["2. Connect ChatGPT", "Link it over read-only MCP. It can read what you permit, and can’t edit or delete."],
+  ["3. Ask", "ChatGPT pulls the files it needs and does the analysis. No re-attaching every chat."],
 ];
 
+const USES = [
+  ["Audits", "Keep every ledger, invoice and contract in one place, then ask what’s missing or doesn’t match."],
+  ["Shareholder reporting", "Build quarterly and annual updates from the same files your finance team already keeps."],
+  ["Everything else", "Board packs, due diligence, vendor reviews: if it’s filed, you can ask about it."],
+];
+
+const TONES = ["#4a3363", "#634683", "#35234a", "#7d619b", "#2b1d3c"];
+
 export default function LandingPage() {
-  const rootRef = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.from(".kb-hero-item", {
-        y: 24,
-        opacity: 0,
-        duration: 0.7,
-        stagger: 0.1,
-        ease: "power3.out",
+    gsap.registerPlugin(ScrollTrigger);
+    const mm = gsap.matchMedia(root);
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.from(".kb-line", { yPercent: 110, duration: 0.8, stagger: 0.12, ease: "power4.out" });
+      gsap.utils.toArray<HTMLElement>(".kb-shelf").forEach((shelf, i) => {
+        gsap.fromTo(shelf, { x: i % 2 ? -500 : 0 }, {
+          x: i % 2 ? 0 : -500,
+          ease: "none",
+          scrollTrigger: { trigger: ".kb-room", start: "top bottom", end: "bottom top", scrub: 0.6 },
+        });
       });
-
-      gsap.from(".kb-step-card", {
-        y: 20,
-        opacity: 0,
-        duration: 0.6,
-        stagger: 0.12,
-        delay: 0.25,
-        ease: "power2.out",
+      gsap.from(".kb-step", {
+        x: -60, opacity: 0, stagger: 0.2, ease: "steps(6)",
+        scrollTrigger: { trigger: "#how-it-works", start: "top 70%" },
       });
-    }, rootRef);
-
-    return () => ctx.revert();
+    });
+    return () => mm.revert();
   }, []);
 
   return (
-    <div ref={rootRef} className="mx-auto max-w-6xl px-4 sm:px-6">
-      {/* Hero */}
-      <section className="grid min-h-[72vh] items-center gap-10 py-14 lg:grid-cols-12 lg:py-20">
-        <div className="space-y-6 lg:col-span-6">
-          <div className="kb-hero-item inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
-            Kabinet · Your AI's Company Brain
-          </div>
-
-          <h1 className="kb-hero-item text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
-            STOP uploading 10 Excel files.{" "}
-            <span className="text-primary">Give your AI the full context.</span>
+    <div ref={root} className="overflow-x-clip">
+      <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2">
+        <div>
+          <h1 className="font-block text-4xl uppercase leading-[1.05] sm:text-6xl">
+            {["Stop", "uploading", "10 Excel files."].map((l) => (
+              <span key={l} className="block overflow-hidden"><span className="kb-line block">{l}</span></span>
+            ))}
           </h1>
-
-          <p className="kb-hero-item max-w-xl text-base text-muted-foreground sm:text-lg">
-            One cloud vault for your company knowledge. Connect ChatGPT over read-only MCP and let it pull exactly what it needs—instantly.
+          <p className="mt-6 max-w-md text-lg text-muted-foreground">
+            Kabinet is a virtual data room for your company. Store everything once, connect ChatGPT, and let it pull what each report needs.
           </p>
-
-          <div className="kb-hero-item flex flex-wrap items-center gap-3 pt-2">
-            <Link href="/signup">
-              <Button size="lg" className="gap-2">
-                Get started free (5 GB)
-                <ArrowRight className="h-4 w-4" />
-              </Button>
-            </Link>
-            <Link href="/login">
-              <Button variant="outline" size="lg">
-                Log in
-              </Button>
-            </Link>
-          </div>
+          <Link href="/signup" className="mt-8 inline-block bg-primary px-6 py-4 font-block text-primary-foreground hover:brightness-110">
+            Start free with 5 GB
+          </Link>
         </div>
+        <DrawerWall />
+      </section>
 
-        <div className="kb-hero-item lg:col-span-6">
-          <NeuralBrain />
+      <section className="kb-room border-y-4 border-border bg-[#0b0710] py-14">
+        <h2 className="mx-auto mb-10 max-w-6xl px-4 font-block text-3xl uppercase sm:px-6 sm:text-5xl">
+          Years of records. One room.
+        </h2>
+        <div aria-hidden="true">
+          {[0, 1, 2, 3].map((row) => (
+            <div key={row} className="border-b-8 border-border pt-3">
+              <div className="kb-shelf flex w-max items-end gap-1">
+                {Array.from({ length: 110 }, (_, i) => {
+                  const n = (i * 7 + row * 11) % 13;
+                  const box = n === 0;
+                  return (
+                    <div key={i} className="flex shrink-0 justify-center pt-2"
+                      style={{ width: box ? 80 : 16 + (n % 3) * 7, height: box ? 52 : 62 + (n % 5) * 8, background: TONES[(i + row * 2 + n) % TONES.length] }}>
+                      <span className="h-3 bg-[#cbbcdc]" style={{ width: box ? 44 : 10 }} />
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 
-      {/* 3-Step Flow */}
-      <section id="how-it-works" className="border-t border-border py-16">
-        <div className="grid gap-5 md:grid-cols-3">
-          {STEPS.map((step) => {
-            const Icon = step.icon;
-            return (
-              <div
-                key={step.num}
-                className="kb-step-card rounded-xl border border-border bg-card p-6 transition-colors hover:border-primary/40"
-              >
-                <div className="mb-4 flex items-center justify-between">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/15 text-primary">
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <span className="text-xs font-semibold tracking-wider text-muted-foreground">
-                    {step.num}
-                  </span>
-                </div>
-                <h2 className="text-lg font-semibold tracking-tight">
-                  {step.title}
-                </h2>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  {step.description}
-                </p>
-              </div>
-            );
-          })}
-        </div>
+      <section id="how-it-works" className="mx-auto max-w-6xl space-y-3 px-4 py-20 sm:px-6">
+        <h2 className="mb-8 font-block text-3xl uppercase sm:text-5xl">How it works</h2>
+        {STEPS.map(([title, text]) => (
+          <div key={title} className="kb-step kb-front grid gap-2 p-6 md:grid-cols-[18rem_1fr] md:items-center">
+            <h3 className="font-block text-xl">{title}</h3>
+            <p className="text-muted-foreground">{text}</p>
+          </div>
+        ))}
+      </section>
+
+      <section id="reporting" className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
+        <h2 className="mb-8 font-block text-3xl uppercase sm:text-5xl">Ready before reporting season</h2>
+        <dl className="border-t-4 border-border">
+          {USES.map(([term, text]) => (
+            <div key={term} className="grid gap-2 border-b border-border py-6 md:grid-cols-[18rem_1fr]">
+              <dt className="font-block text-lg text-primary">{term}</dt>
+              <dd className="max-w-xl text-muted-foreground">{text}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-8 max-w-xl text-muted-foreground">
+          Kabinet is storage, not another AI. Your files stay filed, and ChatGPT does the reading.
+        </p>
       </section>
     </div>
   );
