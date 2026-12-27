@@ -160,15 +160,26 @@ export function SignupForm() {
     void fetch("/api/auth/welcome-email", { method: "POST" }).catch(() => {});
 
     setCreatedEmail(values.email);
-    toast.success("Account created. Check your email if confirmation is required.");
+    toast.success("Account created. Check your email to verify it.");
   }
 
   if (createdEmail) {
     return (
       <div className="space-y-4">
         <Alert>
-          <AlertDescription>
-            Account created for <span className="font-medium">{createdEmail}</span>. Your workspace defaults to the Free plan (5 GB) on first sign-in.
+          <AlertDescription className="space-y-1.5">
+            <p className="font-medium text-foreground">
+              Verify your email to continue
+            </p>
+            <p>
+              We sent a verification link to{" "}
+              <span className="font-medium">{createdEmail}</span>. Click the
+              link in your inbox (or check your spam folder) to activate your
+              account before logging in.
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Your workspace starts on the Free plan (5 GB storage).
+            </p>
           </AlertDescription>
         </Alert>
         <Link href="/login" className="block">
