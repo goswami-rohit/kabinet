@@ -26,6 +26,7 @@ export default async function StoragePage() {
 
   return (
     <StorageView
+      workspaceId={workspace?.workspace_id}
       workspaceName={workspace?.name ?? "Personal Workspace"}
       planName={summary?.plan_name ?? "Free"}
       usedBytes={summary?.used_bytes ?? 0}

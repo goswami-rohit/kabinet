@@ -8,11 +8,6 @@ const COLUMNS = [
   { title: "Legal", links: [["Privacy policy", "/privacy"], ["Terms", "/terms"]] },
 ];
 
-async function Year() {
-  "use cache";
-  return <>{new Date().getFullYear()}</>;
-}
-
 export function SiteFooter() {
   return (
     <footer id="contact" className="border-t-4 border-border bg-card">
@@ -35,7 +30,7 @@ export function SiteFooter() {
         ))}
       </div>
       <p className="border-t border-border px-4 py-4 text-center text-xs text-muted-foreground">
-        © <Year /> Kabinet by Brixta
+        © 2026 Kabinet by Brixta
       </p>
     </footer>
   );

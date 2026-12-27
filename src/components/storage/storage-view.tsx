@@ -22,8 +22,10 @@ import {
 } from "@/components/ui/table";
 import { Card, CardContent } from "@/components/ui/card";
 import type { FolderRow, FileRow } from "@/lib/kabinet/queries";
+import { UploadButton } from "./upload-button";
 
 export function StorageView({
+  workspaceId,
   folderId,
   workspaceName = "Personal Workspace",
   planName = "Free",
@@ -32,6 +34,7 @@ export function StorageView({
   folders = [],
   files = [],
 }: {
+  workspaceId?: string;
   folderId?: string;
   workspaceName?: string;
   planName?: string;
@@ -76,14 +79,14 @@ export function StorageView({
             <FolderPlus className="mr-1.5 h-4 w-4" />
             New folder
           </Button>
-          <Button
-            type="button"
-            size="sm"
-            onClick={() => notifyPlaceholder("File upload")}
-          >
-            <Upload className="mr-1.5 h-4 w-4" />
-            Upload
-          </Button>
+          {workspaceId ? (
+            <UploadButton workspaceId={workspaceId} folderId={folderId ?? null} label="Upload" size="sm" />
+          ) : (
+            <Button type="button" size="sm" disabled>
+              <Upload className="mr-1.5 h-4 w-4" />
+              Upload
+            </Button>
+          )}
           <div className="inline-flex rounded-md border border-border p-0.5">
             <Button
               type="button"

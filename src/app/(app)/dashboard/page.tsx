@@ -5,6 +5,7 @@ import { getWorkspaceContext } from "@/lib/kabinet/queries";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { UploadButton } from "@/components/storage/upload-button";
 
 function formatBytes(bytes: number | null | undefined): string {
   if (bytes == null) return "Custom";
@@ -12,6 +13,8 @@ function formatBytes(bytes: number | null | undefined): string {
   const gib = bytes / 1024 ** 3;
   return gib >= 1 ? `${gib.toFixed(gib % 1 === 0 ? 0 : 1)} GiB` : `${(bytes / 1024 ** 2).toFixed(1)} MiB`;
 }
+
+export const instant = false;
 
 export default async function DashboardPage() {
   const { user, workspace, summary } = await getWorkspaceContext();
@@ -32,7 +35,16 @@ export default async function DashboardPage() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link href="/storage"><Button size="sm"><Upload className="mr-1.5 h-4 w-4" />Upload</Button></Link>
+          {workspace ? (
+            <UploadButton workspaceId={workspace.workspace_id} label="Upload" size="sm" />
+          ) : (
+            <Link href="/storage">
+              <Button size="sm">
+                <Upload className="mr-1.5 h-4 w-4" />
+                Upload
+              </Button>
+            </Link>
+          )}
           <Link href="/storage"><Button variant="outline" size="sm"><FolderOpen className="mr-1.5 h-4 w-4" />Browse storage</Button></Link>
           <Link href="/connections"><Button variant="outline" size="sm"><Plug className="mr-1.5 h-4 w-4" />Connect an AI client</Button></Link>
         </div>
@@ -76,7 +88,13 @@ export default async function DashboardPage() {
           <p className="text-sm text-muted-foreground">
             Your workspace is ready. Upload your first document to start building your company knowledge repository.
           </p>
-          <Link href="/storage"><Button>Upload your first file</Button></Link>
+          {workspace ? (
+            <UploadButton workspaceId={workspace.workspace_id} label="Upload your first file" size="default" />
+          ) : (
+            <Link href="/storage">
+              <Button>Upload your first file</Button>
+            </Link>
+          )}
         </CardContent>
       </Card>
     </div>

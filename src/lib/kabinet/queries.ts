@@ -1,3 +1,5 @@
+import { cache } from "react";
+import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
 export interface WorkspaceSummary {
@@ -38,60 +40,75 @@ export interface FileRow {
   updated_at: string;
 }
 
-export async function getWorkspaceContext() {
+export const getWorkspaceContext = cache(async () => {
+  await connection();
+
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) return { user: null, workspace: null, summary: null };
+  if (!user) {
+    return { user: null, workspace: null, summary: null };
+  }
 
   const db = supabase.schema("kabinet");
-  const { data: workspaces } = await db.rpc("list_my_workspaces");
-  const workspace = ((workspaces as WorkspaceSummary[] | null) ?? [])[0] ?? null;
+  const { data: workspaces, error: wsError } = await db.rpc("list_my_workspaces");
+  console.log("list_my_workspaces:", { userId: user.id, workspaces, wsError });
+
+  const workspace =
+    ((workspaces as WorkspaceSummary[] | null) ?? [])[0] ?? null;
 
   let summary: StorageSummary | null = null;
+
   if (workspace) {
     const { data } = await db.rpc("get_storage_summary", {
       p_workspace_id: workspace.workspace_id,
     });
+
     summary = ((data as StorageSummary[] | null) ?? [])[0] ?? null;
   }
 
   return { user, workspace, summary };
-}
+});
 
-export async function listStorageEntries(workspaceId: string, folderId?: string) {
-  const supabase = await createClient();
-  const db = supabase.schema("kabinet");
+export const listStorageEntries = cache(
+  async (workspaceId: string, folderId?: string) => {
+    await connection();
 
-  let folderQuery = db
-    .from("folders")
-    .select("id, workspace_id, parent_id, name, updated_at")
-    .eq("workspace_id", workspaceId)
-    .order("name", { ascending: true });
+    const supabase = await createClient();
+    const db = supabase.schema("kabinet");
 
-  let fileQuery = db
-    .from("files")
-    .select("id, workspace_id, folder_id, original_name, mime_type, size_bytes, updated_at")
-    .eq("workspace_id", workspaceId)
-    .order("updated_at", { ascending: false });
+    let folderQuery = db
+      .from("folders")
+      .select("id, workspace_id, parent_id, name, updated_at")
+      .eq("workspace_id", workspaceId)
+      .order("name", { ascending: true });
 
-  folderQuery = folderId
-    ? folderQuery.eq("parent_id", folderId)
-    : folderQuery.is("parent_id", null);
+    let fileQuery = db
+      .from("files")
+      .select(
+        "id, workspace_id, folder_id, original_name, mime_type, size_bytes, updated_at",
+      )
+      .eq("workspace_id", workspaceId)
+      .order("updated_at", { ascending: false });
 
-  fileQuery = folderId
-    ? fileQuery.eq("folder_id", folderId)
-    : fileQuery.is("folder_id", null);
+    folderQuery = folderId
+      ? folderQuery.eq("parent_id", folderId)
+      : folderQuery.is("parent_id", null);
 
-  const [{ data: folders }, { data: files }] = await Promise.all([
-    folderQuery,
-    fileQuery,
-  ]);
+    fileQuery = folderId
+      ? fileQuery.eq("folder_id", folderId)
+      : fileQuery.is("folder_id", null);
 
-  return {
-    folders: (folders as FolderRow[] | null) ?? [],
-    files: (files as FileRow[] | null) ?? [],
-  };
-}
+    const [{ data: folders }, { data: files }] = await Promise.all([
+      folderQuery,
+      fileQuery,
+    ]);
+
+    return {
+      folders: (folders as FolderRow[] | null) ?? [],
+      files: (files as FileRow[] | null) ?? [],
+    };
+  },
+);
